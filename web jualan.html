@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>WarungGizi — Menu → Keranjang → Pembayaran</title>
+    <meta name="description" content="Demo WarungGizi: step Menu, Keranjang, dan Pembayaran (COD/QRIS)." />
+    <style>
+        :root {
+            --bg: #f6fbff;
+            --accent: #0d6efd;
+            --accent-2: #0a58ca;
+            --muted: #6b7885;
+            --card: #fff;
+            --success: #198754;
+            --danger: #dc3545;
+            font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: linear-gradient(180deg, var(--bg), #ffffff);
+            color: #06223f
+        }
+
+        img {
+            max-width: 100%;
+            display: block
+        }
+
+        .wrap {
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 20px
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            position:  relative;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 800;
+            font-size: 18px
+        }
+
+        .btn {
+            background: var(--accent);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600
+        }
+
+        .btn.ghost {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid rgba(13, 110, 253, 0.2)
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 14px
+        }
+
+        .card {
+            border-radius: 12px;
+            padding: 0;
+            overflow: visible;
+            text-align: center;
+            background: transparent
+        }
+
+        .imgwrap {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 28px rgba(6, 30, 70, 0.08);
+        }
+
+        .imgwrap img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover
+        }
+
+        .caption {
+            margin-top: 10px;
+            font-weight: 700
+        }
+
+        .sub {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 4px
+        }
+
+        .cta {
+            margin-top: 10px;
+            display: flex;
+            gap: 8px;
+            justify-content: center
+        }
+
+        /* cart & pay pages */
+        .cart,
+        .pay {
+            background: #fff;
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 10px 28px rgba(6, 30, 70, 0.06)
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed rgba(6, 30, 70, 0.06)
+        }
+
+        .small {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            background: rgba(13, 110, 253, 0.08);
+            color: var(--accent)
+        }
+
+        /* popup add */
+        .popup {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(2, 10, 25, 0.5);
+            z-index: 80;
+            padding: 18px
+        }
+
+        .popup .box {
+            width: 500px;
+            max-width: 95%;
+            background: var(--card);
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            gap: 14px;
+            align-items: flex-start
+        }
+
+        .popup .box img {
+            width: 200px;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 10px;
+            flex-shrink: 0
+        }
+
+        input[type=number] {
+            width: 70px;
+            padding: 6px;
+            border-radius: 8px;
+            border: 1px solid rgba(6, 30, 70, 0.1)
+        }
+
+        /* toast */
+        .toast {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            color: #fff;
+            background: var(--accent);
+            box-shadow: 0 12px 30px rgba(6, 30, 70, 0.12);
+            z-index: 9999
+        }
+
+        .socials {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-top: 18px
+        }
+
+        .socials img {
+            width: 32px;
+            height: 32px
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav style="width:100%;background:linear-gradient(90deg,#0d6efd 70%,#0a58ca 100%);box-shadow:0 2px 16px rgba(13,110,253,0.08);padding:0;position:sticky;top:0;z-index:100;">
+        <div style="max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:64px;">
+            <div style="display:flex;align-items:center;gap:14px;">
+                <div style="width:40px;height:40px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.3em;color:#0d6efd;box-shadow:0 2px 8px rgba(13,110,253,0.08);">WG</div>
+                <span style="color:#fff;font-size:1.2em;font-weight:700;letter-spacing:0.5px;">WarungGizi</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:24px;">
+                <a href="#pageMenu" style="color:#fff;text-decoration:none;font-weight:600;transition:.2s;">Menu</a>
+                <a href="#cara-membeli" style="color:#fff;text-decoration:none;font-weight:600;transition:.2s;">Cara Membeli</a>
+                <button class="btn" id="cartBtn" style="position:relative;background:#fff;color:#0d6efd;box-shadow:0 2px 8px rgba(13,110,253,0.10);font-weight:700;">Keranjang
+                    <span id="cartNotif" style="display:none;position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;background:#dc3545;color:#fff;font-size:13px;font-weight:700;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0 6px;box-shadow:0 2px 8px rgba(220,53,69,0.15);z-index:2;transition:scale .2s;">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    </section>
+        <section style="width:100%;background:linear-gradient(120deg,#e3f0ff 60%,#f6fbff 100%);padding:48px 0 36px 0;">
+            <div style="max-width:1000px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:0;padding:0 24px;position:relative;min-height:320px;">
+                <div style="flex:1;min-width:260px;z-index:2;position:relative;padding:32px 0 32px 0;display:flex;align-items:center;">
+                    <div style="background:rgba(255,255,255,0.92);border-radius:18px;padding:32px 32px 32px 32px;box-shadow:0 4px 24px rgba(13,110,253,0.10);max-width:420px;">
+                        <h1 style="font-size:2.2em;color:#0d6efd;margin:0 0 12px 0;font-weight:800;line-height:1.1;">Selamat Datang di <span style='color:#0a58ca'>WarungGizi</span></h1>
+                        <p style="font-size:1.2em;color:#333;margin-bottom:22px;">Makan enak, sehat, dan mudah! Pesan makanan favoritmu, bayar dengan QRIS atau COD, dan nikmati layanan cepat dari WarungGizi.</p>
+                        <a href="#menu" style="background:#0d6efd;color:#fff;padding:12px 28px;border-radius:10px;font-size:1.1em;font-weight:700;text-decoration:none;box-shadow:0 2px 12px rgba(13,110,253,0.10);transition:.2s;">Lihat Menu</a>
+                    </div>
+                </div>
+                <div style="flex:1;min-width:220px;text-align:center;position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:1;">
+                    <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80" alt="Hero WarungGizi" style="max-width:380px;width:100%;border-radius:18px;box-shadow:0 4px 24px rgba(13,110,253,0.10);filter:brightness(0.98);">
+                </div>
+            </div>
+        </section>
+
+    <div class="wrap">
+
+
+        <!-- Halaman menu -->
+        <section id="pageMenu">
+            <h3>Menu</h3>
+            <div class="cards" id="productGrid"></div>
+
+        </section>
+
+        <!-- Halaman keranjang -->
+        <section id="pageCart" class="cart" style="display:none">
+            <h3>Keranjang</h3>
+                <form id="orderForm">
+                    <div style="margin-bottom:12px;display:flex;gap:12px;flex-wrap:wrap;">
+                        <div style="flex:1;min-width:120px;">
+                            <label for="nama" style="font-weight:600;">Nama</label>
+                            <input id="nama" name="nama" type="text" required style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid #cce0ff;margin-top:4px;">
+                        </div>
+                        <div style="flex:1;min-width:120px;">
+                            <label for="kelas" style="font-weight:600;">Kelas</label>
+                            <input id="kelas" name="kelas" type="text" required style="width:100%;padding:8px 10px;border-radius:8px;border:1px solid #cce0ff;margin-top:4px;">
+                        </div>
+                    </div>
+                    <div id="cartList"></div>
+                    <div style="margin-top:8px;display:flex;justify-content:space-between">
+                        <div>Subtotal</div>
+                        <div id="cartTotal">Rp0</div>
+                    </div>
+                    <div style="margin-top:14px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
+                        <div style="font-weight:600;">Metode Pembayaran:</div>
+                        <label><input type="radio" name="pay" value="COD" checked> COD</label>
+                        <label><input type="radio" name="pay" value="QRIS"> QRIS</label>
+                        <div id="qrisArea" style="display:none;margin-left:10px;">
+                            <input id="qrisUpload" type="file" accept="image/*" />
+                            <div id="qrisPreview" style="width:80px;height:80px;border:1px dashed #ccc;display:flex;align-items:center;justify-content:center;margin-top:4px;font-size:13px;">QR</div>
+                        </div>
+                    </div>
+                    <div style="margin-top:16px;display:flex;gap:8px">
+                        <button class="btn" id="confirmBtn" type="submit">Konfirmasi & Pesan</button>
+                        <button class="btn ghost" id="backMenu" type="button">Kembali</button>
+                    </div>
+                </form>
+        </section>
+
+        <!-- Halaman pembayaran -->
+        <section id="pagePay" class="pay" style="display:none">
+            <h3>Pembayaran</h3>
+            <div style="margin-top:10px">
+                <label><input type="radio" name="pay" value="COD" checked> COD</label>
+                <label><input type="radio" name="pay" value="QRIS"> QRIS</label>
+            </div>
+            <div id="qrisArea" style="display:none;margin-top:10px">
+                <input id="qrisUpload" type="file" accept="image/*" />
+                <div id="qrisPreview"
+                    style="width:120px;height:120px;border:1px dashed #ccc;display:flex;align-items:center;justify-content:center;margin-top:8px">
+                    QR
+                </div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px">
+                <button class="btn" id="confirmBtn">Konfirmasi</button>
+                <button class="btn ghost" id="backCart">Kembali</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- popup add -->
+    <div class="popup" id="addPopup">
+        <div class="box">
+            <img id="popupImg" src="" alt="produk" />
+            <div class="info">
+                <h3 id="popupTitle">Nama Produk</h3>
+                <div id="popupPrice" style="color:var(--muted)">Rp0</div>
+                <div style="margin-top:10px">
+                    <label>Jumlah:</label>
+                    <input id="popupQty" type="number" min="1" value="1" />
+                </div>
+                <div style="margin-top:14px;display:flex;gap:8px">
+                    <button class="btn" id="confirmAdd">Tambah</button>
+                    <button class="btn ghost" id="cancelAdd">Batal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Nomor WA (format internasional tanpa +)
+        const PHONE_NUMBER = '6289662202697';
+
+        const products = [
+            { id: 1, title: 'Nasi Goreng Spesial', price: 35000, stock: 8, img: 'https://picsum.photos/seed/ng1/800/600' },
+            { id: 2, title: 'Ayam Bakar Madu', price: 52000, stock: 5, img: 'https://picsum.photos/seed/ab1/800/600' },
+            { id: 3, title: 'Pizza Mini', price: 45000, stock: 3, img: 'https://picsum.photos/seed/pz1/800/600' },
+            { id: 4, title: 'Es Teh Manis', price: 9000, stock: 20, img: 'https://picsum.photos/seed/et1/800/600' },
+            { id: 5, title: 'Jus Jeruk Segar', price: 15000, stock: 15, img: 'https://picsum.photos/seed/jj1/800/600' },
+            { id: 6, title: 'Paket Keluarga', price: 120000, stock: 6, img: 'https://picsum.photos/seed/ph1/800/600' }
+        ];
+
+        const state = { cart: [], uploadedQR: null, pendingAdd: null };
+
+        const fmt = v => 'Rp' + v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+        // Halaman
+        const pageMenu = document.getElementById('pageMenu');
+        const pageCart = document.getElementById('pageCart');
+        const pagePay = document.getElementById('pagePay');
+
+        function showPage(page) {
+            pageMenu.style.display = 'none';
+            pageCart.style.display = 'none';
+            pagePay.style.display = 'none';
+            page.style.display = 'block';
+        }
+
+        // render produk
+        function renderGrid() {
+            const grid = document.getElementById('productGrid'); grid.innerHTML = '';
+            products.forEach(p => {
+                const el = document.createElement('div'); el.className = 'card';
+                el.innerHTML = `
+          <div class="imgwrap"><img src="${p.img}" alt="${p.title}"></div>
+          <div class="caption">${p.title}</div>
+          <div class="sub">${fmt(p.price)}</div>
+          <div class="cta">
+            <button class="small" data-add="${p.id}">Tambah</button>
+          </div>
+        `;
+                grid.appendChild(el);
+            });
+            document.querySelectorAll('[data-add]').forEach(b => {
+                b.addEventListener('click', () => openPopup(parseInt(b.dataset.add, 10)));
+            });
+        }
+
+        // popup
+        function openPopup(id) {
+            const p = products.find(x => x.id === id); if (!p) return;
+            state.pendingAdd = p.id;
+            document.getElementById('popupImg').src = p.img;
+            document.getElementById('popupTitle').textContent = p.title;
+            document.getElementById('popupPrice').textContent = fmt(p.price);
+            document.getElementById('popupQty').value = 1;
+            document.getElementById('addPopup').style.display = 'flex';
+        }
+        document.getElementById('cancelAdd').onclick = () => { state.pendingAdd = null; document.getElementById('addPopup').style.display = 'none'; };
+        document.getElementById('confirmAdd').onclick = () => {
+            const qty = parseInt(document.getElementById('popupQty').value || 1, 10);
+            const p = products.find(x => x.id === state.pendingAdd); if (!p) return;
+            const existing = state.cart.find(x => x.id === p.id);
+            if (existing) existing.qty += qty; else state.cart.push({ id: p.id, title: p.title, price: p.price, qty, img: p.img });
+            document.getElementById('addPopup').style.display = 'none';
+            renderCart(); showToast(`${qty} item ditambahkan`);
+        };
+
+        // render keranjang
+        function renderCart() {
+            const list = document.getElementById('cartList'); list.innerHTML = '';
+            let total = 0;
+            state.cart.forEach((it, idx) => {
+                const d = document.createElement('div'); d.className = 'cart-item';
+                d.innerHTML = `<div style="width:56px;height:48px;overflow:hidden;border-radius:8px"><img src="${it.img}" style="width:100%;height:100%;object-fit:cover"/></div>
+          <div style="flex:1"><div style="font-weight:700">${it.title}</div><div style="font-size:13px;color:var(--muted)">${fmt(it.price)} • x${it.qty}</div></div>
+          <div><button class="small" data-rm="${idx}">Hapus</button></div>`;
+                list.appendChild(d);
+                total += it.price * it.qty;
+            });
+            document.getElementById('cartTotal').textContent = fmt(total);
+            // update notif badge
+            const notif = document.getElementById('cartNotif');
+            const count = state.cart.reduce((sum, item) => sum + item.qty, 0);
+            if (count > 0) {
+                notif.style.display = 'flex';
+                notif.textContent = count;
+            } else {
+                notif.style.display = 'none';
+            }
+            document.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { state.cart.splice(b.dataset.rm, 1); renderCart(); });
+        }
+
+        // toast
+        function showToast(text, timeout = 2000) {
+            const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; document.body.appendChild(t);
+            setTimeout(() => { t.style.opacity = 0; setTimeout(() => t.remove(), 300) }, timeout);
+        }
+
+        // Navigasi
+        document.getElementById('cartBtn').onclick = () => { renderCart(); showPage(pageCart); };
+        document.getElementById('backMenu').onclick = () => showPage(pageMenu);
+        document.getElementById('backCart').onclick = () => showPage(pageCart);
+
+        // metode bayar
+        document.querySelectorAll('input[name=pay]').forEach(r => r.addEventListener('change', () => {
+            document.getElementById('qrisArea').style.display = (document.querySelector('input[name=pay]:checked').value === 'QRIS') ? 'block' : 'none';
+        }));
+        document.getElementById('qrisUpload').onchange = e => {
+            const f = e.target.files[0]; if (!f) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                state.uploadedQR = ev.target.result;
+                document.getElementById('qrisPreview').innerHTML = `<img src="${ev.target.result}" style="max-width:100%;max-height:100%;object-fit:contain"/>`;
+            };
+            reader.readAsDataURL(f);
+        };
+
+        // konfirmasi
+        document.getElementById('orderForm').onsubmit = function(e) {
+            e.preventDefault();
+            const nama = document.getElementById('nama').value.trim();
+            const kelas = document.getElementById('kelas').value.trim();
+            const method = document.querySelector('input[name=pay]:checked').value;
+            if (!nama || !kelas) { alert('Nama dan kelas wajib diisi!'); return; }
+            if (method === 'QRIS' && !state.uploadedQR) { alert('Upload bukti QRIS dulu'); return; }
+            const items = state.cart.map(i => `- ${i.title}\n  ${i.qty} porsi x Rp${i.price.toLocaleString('id-ID')}`).join('%0A');
+            const subtotal = document.getElementById('cartTotal').textContent;
+            const text = encodeURIComponent(
+                `Pesanan WarungGizi\n\nNama: ${nama}\nKelas: ${kelas}\n\nPesanan:\n${items}\n\nSubtotal: ${subtotal}\nMetode: ${method}`
+            );
+            window.open(`https://wa.me/${PHONE_NUMBER}?text=${text}`, '_blank');
+            state.cart = []; state.uploadedQR = null;
+            renderGrid(); renderCart(); showPage(pageMenu);
+            showToast('Pesanan dikirim (' + method + ')', 2200);
+        };
+
+        // init
+        renderGrid();
+        document.getElementById('waLink').href = 'https://wa.me/' + PHONE_NUMBER;
+        document.getElementById('igLink').href = 'https://instagram.com/your_account';
+    </script>
+
+    <!-- Cara Membeli -->
+    <section id="cara-membeli" style="max-width:1000px;margin:48px auto 0 auto;padding:32px 24px 28px 24px;background:linear-gradient(120deg,#e3f0ff 60%,#f8fafc 100%);border-radius:18px;box-shadow:0 4px 24px rgba(13,110,253,0.07);">
+        <h2 style="margin-top:0;font-size:1.5em;color:#0d6efd;display:flex;align-items:center;gap:10px;">
+            <span style="font-size:1.2em;">🛒</span> Cara Membeli di WarungGizi
+        </h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin-top:18px;">
+            <div style="background:#fff;border-radius:12px;padding:18px 14px;box-shadow:0 2px 8px rgba(13,110,253,0.04);display:flex;align-items:flex-start;gap:10px;">
+                <span style="font-size:1.5em;">1️⃣</span>
+                <div>Pilih produk yang diinginkan dari daftar menu.</div>
+            </div>
+            <div style="background:#fff;border-radius:12px;padding:18px 14px;box-shadow:0 2px 8px rgba(13,110,253,0.04);display:flex;align-items:flex-start;gap:10px;">
+                <span style="font-size:1.5em;">2️⃣</span>
+                <div>Klik tombol <b>Tambah</b> untuk memasukkan produk ke keranjang.</div>
+            </div>
+            <div style="background:#fff;border-radius:12px;padding:18px 14px;box-shadow:0 2px 8px rgba(13,110,253,0.04);display:flex;align-items:flex-start;gap:10px;">
+                <span style="font-size:1.5em;">3️⃣</span>
+                <div>Buka <b>Keranjang</b> dan cek pesanan Anda.</div>
+            </div>
+            <div style="background:#fff;border-radius:12px;padding:18px 14px;box-shadow:0 2px 8px rgba(13,110,253,0.04);display:flex;align-items:flex-start;gap:10px;">
+                <span style="font-size:1.5em;">4️⃣</span>
+                <div>Klik <b>Bayar</b>, pilih metode pembayaran (<b>COD</b> atau <b>QRIS</b>).</div>
+            </div>
+            <div style="background:#fff;border-radius:12px;padding:18px 14px;box-shadow:0 2px 8px rgba(13,110,253,0.04);display:flex;align-items:flex-start;gap:10px;">
+                <span style="font-size:1.5em;">5️⃣</span>
+                <div>Jika memilih QRIS, upload bukti pembayaran.</div>
+            </div>
+            <div style="background:#fff;border-radius:12px;padding:18px 14px;box-shadow:0 2px 8px rgba(13,110,253,0.04);display:flex;align-items:flex-start;gap:10px;">
+                <span style="font-size:1.5em;">6️⃣</span>
+                <div>Klik <b>Konfirmasi</b> untuk mengirim pesanan via <span style="color:#25d366;font-weight:600">WhatsApp</span>.</div>
+            </div>
+            <div style="background:#fff;border-radius:12px;padding:18px 14px;box-shadow:0 2px 8px rgba(13,110,253,0.04);display:flex;align-items:flex-start;gap:10px;">
+                <span style="font-size:1.5em;">7️⃣</span>
+                <div>Tunggu konfirmasi dari penjual. Selesai!</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="footer" style="max-width:1000px;margin:48px auto 0 auto;padding:48px 24px 36px 24px;text-align:center;color:#fff;font-size:19px;background:linear-gradient(120deg,#0d6efd 60%,#0a58ca 100%);border-radius:22px;box-shadow:0 6px 32px rgba(13,110,253,0.13);">
+        <div style="font-size:1.3em;font-weight:800;margin-bottom:10px;letter-spacing:0.5px">&copy; 2025 WarungGizi</div>
+        <div style="margin-bottom:18px;">Dibuat dengan <span style="color:#ffb3b3;font-size:1.1em">&#10084;&#65039;</span> untuk kemudahan belanja dan hidup sehat.<br>Terima kasih sudah mempercayakan kebutuhan makan Anda pada kami.<br><span style="color:#ffe066">Makan enak, sehat, dan praktis hanya di WarungGizi!</span></div>
+        <div style="display:flex;justify-content:center;gap:18px;margin-top:0;align-items:center;">
+            <span style="color:#e3f0ff;font-size:1em;">Kontak cepat:</span>
+            <a id="waLinkFooter" href="https://wa.me/6289662202697" target="_blank" style="display:inline-block;"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WA" style="width:38px;height:38px;"></a>
+            <a id="igLinkFooter" href="https://instagram.com/your_account" target="_blank" style="display:inline-block;"><img src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Instagram_logo_2016.svg" alt="IG" style="width:38px;height:38px;"></a>
+        </div>
+    </footer>
+</body>
+
+</html>
